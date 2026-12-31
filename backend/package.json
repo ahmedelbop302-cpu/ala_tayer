@@ -1,0 +1,36 @@
+{
+  "name": "altayer-backend",
+  "version": "1.0.0",
+  "description": "Secure Node.js 22 + TypeScript API for the 4 AlTayer Android apps wrapping the existing Neon PostgreSQL database",
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "start": "node dist/server.js",
+    "dev": "tsx watch src/server.ts",
+    "inspect:schema": "node dist/db/inspectSchema.js",
+    "test": "node --test dist/tests/*.test.js",
+    "test:live": "node dist/scripts/liveHealthCheck.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^5.1.0",
+    "express-rate-limit": "^7.5.0",
+    "helmet": "^8.0.0",
+    "jose": "^6.3.1",
+    "pg": "^8.13.3",
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "@types/cors": "^2.8.17",
+    "@types/express": "^5.0.0",
+    "@types/node": "^22.13.0",
+    "@types/pg": "^8.11.11",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.3"
+  }
+}

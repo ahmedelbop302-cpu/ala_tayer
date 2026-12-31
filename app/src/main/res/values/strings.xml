@@ -1,0 +1,7 @@
+<resources>
+    <string name="app_name">ع الطاير</string>
+    <string name="company_name_default">ع الطاير</string>
+    <string name="company_address_default">دراو – أسوان</string>
+    <string name="company_phone_primary_default">01006380884</string>
+    <string name="company_phone_secondary_default">01151180150</string>
+</resources>

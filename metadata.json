@@ -1,0 +1,8 @@
+{
+  "name": "Remix ع الطاير",
+  "description": "تطبيق توصيل محلي متكامل في دراو – أسوان بأربع واجهات: العميل والمحل والسائق ولوحة تحكم المدير، جاهز للربط مع خادم Neon PostgreSQL.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
