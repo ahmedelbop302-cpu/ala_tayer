@@ -131,3 +131,12 @@ interface AdminApi {
     @PATCH("api/admin/config")
     suspend fun updateCompanySettings(@Body settings: CompanySettings): CompanySettings
 }
+interface AdminApi {
+    // كل الدوال الموجودة عندك
+}
+
+// أضف الكلاس هنا خارج الـ interface
+@JsonClass(generateAdapter = true)
+data class PasswordResetRequest(
+    val email: String
+)
