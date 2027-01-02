@@ -1,7 +1,12 @@
 import type { Request, Response, NextFunction } from "express";
 import { getPool } from "../db/pool.js";
 import { SCHEMA, ident } from "../db/schemaMap.js";
-import { verifyNeonAuthJwt, type AuthContext, type Role } from "./neonAuth.js";
+import {
+  verifyNeonAuthJwt,
+  type AuthContext,
+  type Role,
+  type VerifiedNeonIdentity,
+} from "./neonAuth.js";
 
 declare global {
   namespace Express {
@@ -180,8 +185,15 @@ export async function requireAuth(req: Request, res: Response, next: NextFunctio
     return;
   }
 
+  let identity: VerifiedNeonIdentity;
   try {
-    const identity = await verifyNeonAuthJwt(token);
+    identity = await verifyNeonAuthJwt(token);
+  } catch {
+    res.status(401).json({ error: "INVALID_TOKEN", message: "انتهت الجلسة أو رمز الدخول غير صحيح." });
+    return;
+  }
+
+  try {
     const loaded = await loadAndValidateProfile(identity.sub, identity.email);
     if (!loaded.ok) {
       res.status(loaded.status).json({ error: loaded.error, message: loaded.message });
@@ -189,8 +201,8 @@ export async function requireAuth(req: Request, res: Response, next: NextFunctio
     }
     req.auth = loaded.context;
     next();
-  } catch {
-    res.status(401).json({ error: "INVALID_TOKEN", message: "انتهت الجلسة أو رمز الدخول غير صحيح." });
+  } catch (err) {
+    next(err);
   }
 }
 
