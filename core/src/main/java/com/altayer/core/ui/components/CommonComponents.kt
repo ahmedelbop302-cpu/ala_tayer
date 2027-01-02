@@ -460,7 +460,19 @@ previewContent: (@Composable () -> Unit)? = null,
                         .fillMaxWidth()
                         .testTag("login_password_input")
                 )
-
+if (onForgotPassword != null) {
+    Text(
+        text = "نسيت كلمة المرور؟",
+        color = MaterialTheme.colorScheme.primary,
+        style = MaterialTheme.typography.labelLarge,
+        modifier = Modifier
+            .align(Alignment.End)
+            .clickable {
+                onForgotPassword(identifier)
+            }
+            .padding(8.dp)
+    )
+}
                 Button(
                     onClick = { onServerLogin(identifier, password) },
                     enabled = !isLoading,
