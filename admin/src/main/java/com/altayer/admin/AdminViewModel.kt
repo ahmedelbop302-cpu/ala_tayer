@@ -70,7 +70,47 @@ class AdminViewModel : ViewModel() {
     val uiMessage: StateFlow<UiMessage?> = _uiMessage.asStateFlow()
 
     fun clearMessage() { _uiMessage.value = null }
+fun requestPasswordReset(email: String) {
+    val cleanEmail = email.trim()
 
+    if (cleanEmail.isBlank() || !cleanEmail.contains("@")) {
+        _uiMessage.value = UiMessage.Error(
+            "أدخل بريدًا إلكترونيًا صحيحًا أولاً."
+        )
+        return
+    }
+
+    val api = adminApi
+    if (api == null) {
+        _uiMessage.value = UiMessage.Error(
+            "الخادم غير متصل. لا يمكن طلب استعادة كلمة المرور."
+        )
+        return
+    }
+
+    viewModelScope.launch {
+        _isLoading.value = true
+
+        runCatching {
+            api.requestPasswordReset(
+                PasswordResetRequest(email = cleanEmail)
+            )
+        }.onSuccess {
+            _uiMessage.value = UiMessage.Success(
+                "إذا كان البريد مسجلاً، ستصلك رسالة لاستعادة كلمة المرور."
+            )
+        }.onFailure { throwable ->
+            _uiMessage.value = UiMessage.Error(
+                ApiClient.extractErrorMessage(
+                    throwable,
+                    "تعذر إرسال طلب استعادة كلمة المرور."
+                )
+            )
+        }
+
+        _isLoading.value = false
+    }
+}
     fun loginWithServer(email: String, password: String) {
         val cleanEmail = email.trim()
         if (cleanEmail.isBlank() || !cleanEmail.contains("@") || password.isBlank()) {
