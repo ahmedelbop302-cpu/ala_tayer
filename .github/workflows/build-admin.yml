@@ -1,6 +1,9 @@
-name: Build Admin APK
+name: Build Android Apps
 
 on:
+  pull_request:
+    branches:
+      - main
   workflow_dispatch:
   push:
     branches:
@@ -20,13 +23,22 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Build Admin APK
+      - name: Test and build Android apps
         run: |
           chmod +x gradlew
-          ./gradlew -PALTAYER_API_BASE_URL=https://ala-tayer-production.up.railway.app :admin:assembleDebug
+          ./gradlew -PALTAYER_API_BASE_URL=https://ala-tayer-production.up.railway.app \
+            :app:testDebugUnitTest \
+            :app:assembleDebug \
+            :shop:assembleDebug \
+            :driver:assembleDebug \
+            :admin:assembleDebug
 
-      - name: Upload Admin APK
+      - name: Upload Android APKs
         uses: actions/upload-artifact@v4
         with:
-          name: altayer-admin-debug
-          path: admin/build/outputs/apk/debug/*.apk
+          name: altayer-android-debug
+          path: |
+            app/build/outputs/apk/debug/*.apk
+            shop/build/outputs/apk/debug/*.apk
+            driver/build/outputs/apk/debug/*.apk
+            admin/build/outputs/apk/debug/*.apk

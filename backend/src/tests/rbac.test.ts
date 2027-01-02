@@ -350,6 +350,29 @@ describe("RBAC HTTP boundary enforcement with Neon Auth + DB profile loading", (
     });
   });
 
+  it("returns a server error when the profile database lookup fails", async () => {
+    setProfileLoader(async () => {
+      throw new Error("database unavailable");
+    });
+
+    try {
+      await withServer(async (base) => {
+        const token = await mintJwt("neon-admin-1");
+        const res = await fetch(`${base}/api/admin/orders`, {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+
+        assert.equal(res.status, 500);
+        assert.deepEqual(await res.json(), {
+          error: "INTERNAL_ERROR",
+          message: "حدث خطأ غير متوقع في الخادم.",
+        });
+      });
+    } finally {
+      setProfileLoader(async (userId) => PROFILES[userId] ?? null);
+    }
+  });
+
   it("enforces DB-backed roles, shop scope, disabled accounts, and /api/auth/me", async () => {
     await withServer(async (base) => {
       const adminToken = await mintJwt("neon-admin-1");
