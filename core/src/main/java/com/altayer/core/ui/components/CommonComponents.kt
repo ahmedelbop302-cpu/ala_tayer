@@ -372,7 +372,8 @@ fun SecureLoginCard(
     subtitle: String,
     isLoading: Boolean,
     onServerLogin: (identifier: String, password: String) -> Unit,
-    previewContent: (@Composable () -> Unit)? = null,
+onForgotPassword: ((String) -> Unit)? = null,
+previewContent: (@Composable () -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
     var identifier by remember { mutableStateOf("") }
