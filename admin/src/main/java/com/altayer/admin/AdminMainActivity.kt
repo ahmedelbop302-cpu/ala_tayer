@@ -209,6 +209,7 @@ fun AlTayerAdminApp(viewModel: AdminViewModel = viewModel()) {
                         subtitle = "تُتحقق صلاحية المدير على الخادم فقط — المدير وحده يوزّع الطلبات.",
                         isLoading = isLoading,
                         onServerLogin = viewModel::loginWithServer,
+                        onForgotPassword = viewModel::requestPasswordReset,
                         previewContent = if (viewModel.isPreviewMode) {
                             {
                                 Text(
