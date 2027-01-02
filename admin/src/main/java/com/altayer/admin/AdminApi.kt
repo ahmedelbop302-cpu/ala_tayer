@@ -16,6 +16,12 @@ import retrofit2.http.POST
 import retrofit2.http.Path
 
 @JsonClass(generateAdapter = true)
+data class PasswordResetRequest(val email: String)
+
+@JsonClass(generateAdapter = true)
+data class PasswordResetResponse(val message: String)
+
+@JsonClass(generateAdapter = true)
 data class AssignDriverRequest(val driverId: String)
 
 @JsonClass(generateAdapter = true)
@@ -82,6 +88,11 @@ data class AdminUpdateDriverRequest(
 interface AdminApi {
     @POST("api/auth/login")
     suspend fun login(@Body request: LoginRequest): LoginResponse
+
+    @POST("api/auth/request-password-reset")
+    suspend fun requestPasswordReset(
+        @Body request: PasswordResetRequest
+    ): PasswordResetResponse
 
     @GET("api/admin/orders")
     suspend fun getAllOrders(): List<DeliveryOrder>
