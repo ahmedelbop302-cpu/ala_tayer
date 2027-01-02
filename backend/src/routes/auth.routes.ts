@@ -78,6 +78,31 @@ authRouter.post("/login", async (req, res, next) => {
 /**
  * Returns the authenticated user's DB-verified profile and scope.
  */
+authRouter.post("/request-password-reset", async (req, res, next) => {
+  try {
+    const email = req.body?.email;
+
+    if (
+      typeof email !== "string" ||
+      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
+    ) {
+      return res.status(400).json({
+        message: "يرجى إدخال بريد إلكتروني صحيح",
+      });
+    }
+
+    await requestPasswordResetWithNeonAuth(
+      email.trim(),
+      "https://ahmedelbop302-cpu.github.io/altayer-password-reset/"
+    );
+
+    return res.json({
+      message: "إذا كان البريد مسجلاً، سيتم إرسال رابط الاستعادة",
+    });
+  } catch (error) {
+    next(error);
+  }
+});
 authRouter.get("/me", requireAuth, (req, res) => {
   const auth = req.auth!;
   res.json({
@@ -91,3 +116,4 @@ authRouter.get("/me", requireAuth, (req, res) => {
     driverId: auth.driverId ?? null,
   });
 });
+import { requestPasswordResetWithNeonAuth } from "../auth/neonAuth.js";
