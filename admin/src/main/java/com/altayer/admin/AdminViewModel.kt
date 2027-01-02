@@ -90,16 +90,28 @@ fun requestPasswordReset(email: String) {
 
     viewModelScope.launch {
         _isLoading.value = true
+try {
+    val response = api.requestPasswordReset(
+        PasswordResetRequest(email = cleanEmail)
+    )
 
-        runCatching {
-            api.requestPasswordReset(
-                PasswordResetRequest(email = cleanEmail)
-            )
-        }.onSuccess {
-            _uiMessage.value = UiMessage.Success(
-                "إذا كان البريد مسجلاً، ستصلك رسالة لاستعادة كلمة المرور."
-            )
-        }.onFailure { throwable ->
+    if (response.isSuccessful) {
+        _uiMessage.value = UiMessage.Success(
+            "إذا كان البريد مسجلاً، ستصلك رسالة لاستعادة كلمة المرور."
+        )
+    } else {
+        _uiMessage.value = UiMessage.Error(
+            "تعذر إرسال طلب استعادة كلمة المرور."
+        )
+    }
+} catch (throwable: Exception) {
+    _uiMessage.value = UiMessage.Error(
+        ApiClient.extractErrorMessage(
+            throwable,
+            "تعذر إرسال طلب استعادة كلمة المرور."
+        )
+    )
+}
             _uiMessage.value = UiMessage.Error(
                 ApiClient.extractErrorMessage(
                     throwable,
