@@ -163,3 +163,30 @@ export async function signInWithNeonAuth(
   const identity = await verifyNeonAuthJwt(jwtToken);
   return { accessToken: jwtToken, identity };
 }
+export async function requestPasswordResetWithNeonAuth(
+  email: string,
+  redirectTo: string
+): Promise<void> {
+  const env = getEnv();
+
+  const response = await fetch(
+    `${env.NEON_AUTH_BASE_URL}/request-password-reset`,
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Origin: env.resolvedNeonAuthOrigin,
+      },
+      body: JSON.stringify({
+        email,
+        redirectTo,
+      }),
+    }
+  );
+
+  if (!response.ok) {
+    throw new Error(
+      `Password reset request failed: ${response.status}`
+    );
+  }
+}
