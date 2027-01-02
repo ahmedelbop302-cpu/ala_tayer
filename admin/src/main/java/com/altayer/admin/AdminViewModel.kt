@@ -90,6 +90,44 @@ fun requestPasswordReset(email: String) {
 
     viewModelScope.launch {
         _isLoading.value = true
+
+        try {
+            val response = api.requestPasswordReset(
+                PasswordResetRequest(email = cleanEmail)
+            )
+
+            if (response.isSuccessful) {
+                _uiMessage.value = UiMessage.Success(
+                    "إذا كان البريد مسجلاً، ستصلك رسالة لاستعادة كلمة المرور."
+                )
+            } else {
+                _uiMessage.value = UiMessage.Error(
+                    "تعذر إرسال طلب استعادة كلمة المرور."
+                )
+            }
+        } catch (throwable: Exception) {
+            _uiMessage.value = UiMessage.Error(
+                ApiClient.extractErrorMessage(
+                    throwable,
+                    "تعذر إرسال طلب استعادة كلمة المرور."
+                )
+            )
+        } finally {
+            _isLoading.value = false
+        }
+    }
+}
+
+    val api = adminApi
+    if (api == null) {
+        _uiMessage.value = UiMessage.Error(
+            "الخادم غير متصل. لا يمكن طلب استعادة كلمة المرور."
+        )
+        return
+    }
+
+    viewModelScope.launch {
+        _isLoading.value = true
 try {
     val response = api.requestPasswordReset(
         PasswordResetRequest(email = cleanEmail)
