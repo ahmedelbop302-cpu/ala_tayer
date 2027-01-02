@@ -24,6 +24,10 @@ let mockAuthServer: http.Server;
 let mockAuthOrigin: string;
 let mockAuthBaseUrl: string;
 let mockSignInMode: "get_session_header" | "token_json" = "get_session_header";
+let passwordResetRequest: {
+  origin: string | undefined;
+  body: { email?: string; redirectTo?: string };
+} | null = null;
 
 const MOCK_ISSUER = "https://auth-test.altayer.local";
 
@@ -140,6 +144,21 @@ before(async () => {
       return;
     }
 
+    if (req.method === "POST" && url === "/auth/request-password-reset") {
+      const chunks: Buffer[] = [];
+      for await (const chunk of req) chunks.push(chunk as Buffer);
+      passwordResetRequest = {
+        origin: req.headers.origin,
+        body: JSON.parse(Buffer.concat(chunks).toString("utf8")) as {
+          email?: string;
+          redirectTo?: string;
+        },
+      };
+      res.writeHead(200, { "Content-Type": "application/json" });
+      res.end(JSON.stringify({ status: true }));
+      return;
+    }
+
     if (req.method === "GET" && url === "/auth/get-session") {
       const cookie = req.headers.cookie ?? "";
       const sub = cookie.match(/__Secure-neon-auth\.session_token=([^;]+)/)?.[1];
@@ -199,6 +218,7 @@ before(async () => {
 
 afterEach(() => {
   mockSignInMode = "get_session_header";
+  passwordResetRequest = null;
 });
 
 after(() => {
@@ -243,6 +263,57 @@ describe("Neon Auth session-to-JWT sign-in flow", () => {
     const result = await signInWithNeonAuth("driver@altayer.local", "ValidPass#2026");
     assert.equal(result.identity.sub, "neon-driver-1");
     assert.ok(result.accessToken.split(".").length === 3);
+  });
+});
+
+describe("Password reset HTTP route", () => {
+  async function withServer(run: (baseUrl: string) => Promise<void>) {
+    const app = createApp();
+    const server = app.listen(0);
+    try {
+      const addr = server.address() as AddressInfo;
+      await run(`http://127.0.0.1:${addr.port}`);
+    } finally {
+      server.close();
+    }
+  }
+
+  it("serves the Admin app route and forwards the email to Neon Auth", async () => {
+    await withServer(async (base) => {
+      const response = await fetch(`${base}/api/auth/request-password-reset`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: "admin@altayer.local" }),
+      });
+
+      assert.equal(response.status, 200);
+      assert.deepEqual(await response.json(), {
+        message: "إذا كان البريد مسجلاً، سيتم إرسال رابط الاستعادة",
+      });
+      assert.deepEqual(passwordResetRequest, {
+        origin: mockAuthOrigin,
+        body: {
+          email: "admin@altayer.local",
+          redirectTo: "https://ahmedelbop302-cpu.github.io/altayer-password-reset/",
+        },
+      });
+    });
+  });
+
+  it("rejects malformed email without calling Neon Auth", async () => {
+    await withServer(async (base) => {
+      const response = await fetch(`${base}/api/auth/request-password-reset`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: "not-an-email" }),
+      });
+
+      assert.equal(response.status, 400);
+      assert.deepEqual(await response.json(), {
+        message: "يرجى إدخال بريد إلكتروني صحيح",
+      });
+      assert.equal(passwordResetRequest, null);
+    });
   });
 });
 
